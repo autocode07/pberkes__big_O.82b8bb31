@@ -7,7 +7,7 @@ class NotFittedError(Exception):
     pass
 
 
-class ComplexityClass(object):
+class ComplexityClass():
     """ Abstract class that fits complexity classes to timing data.
     """
 
