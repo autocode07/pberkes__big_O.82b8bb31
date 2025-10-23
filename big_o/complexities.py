@@ -165,8 +165,9 @@ class Logarithmic(ComplexityClass):
         return np.vstack([np.ones(len(n)), np.log(n)]).T
 
     @classmethod
+    @classmethod
     def format_str(cls):
-        return 'time = {:.2G} + {:.2G}*log(n)'
+        return 'time = {:.2G} + {:.2G}*n'
 
 
 class Linearithmic(ComplexityClass):
