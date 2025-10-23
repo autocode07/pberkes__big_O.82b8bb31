@@ -133,7 +133,8 @@ class Linear(ComplexityClass):
 
     @classmethod
     def format_str(cls):
-        return 'time = {:.2G} + {:.2G}*n'
+        """TODO: Implement this function"""
+        pass
 
 
 class Quadratic(ComplexityClass):
