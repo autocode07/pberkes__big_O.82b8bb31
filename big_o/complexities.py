@@ -11,10 +11,25 @@ class ComplexityClass(object):
     """ Abstract class that fits complexity classes to timing data.
     """
 
-    def __init__(self):
-        # list of parameters of the fitted function class as returned by the
-        # last square method np.linalg.lstsq
-        self.coeff = None
+    def __str__(self):
+        prefix = '{}: '.format(self.__class__.__name__)
+
+        if self.coeff is None:
+            return prefix + 'not yet fitted'
+        return prefix + self.format_str().format(
+            *self.coefficients()) + ' (sec)'
+
+    def _inverse_transform_time(self, t):
+        """ Inverse transform time as needed for compute.
+        (e.g., t->exp(t)) for exponential class.
+        """
+        return t
+
+    def _transform_time(self, t):
+        """ Transform time as needed for fitting.
+        (e.g., t->log(t)) for exponential class.
+        """
+        return t
 
     def fit(self, n, t):
         """ Fit complexity class parameters to timing data.
@@ -37,6 +52,39 @@ class ComplexityClass(object):
         self.coeff = coeff
         return residuals[0]
 
+    def __init__(self):
+        # list of parameters of the fitted function class as returned by the
+        # last square method np.linalg.lstsq
+        self.coeff = None
+
+    def __eq__(self, other):
+        return self.order == other.order
+
+    # --- abstract methods
+
+    @classmethod
+    def format_str(cls):
+        """ Return a string describing the fitted function.
+
+        The string must contain one formatting argument for each coefficient.
+        """
+        return 'FORMAT STRING NOT DEFINED'
+
+    def __ge__(self, other):
+        return (self > other) or self == other
+
+    def __lt__(self, other):
+        return self.order < other.order
+
+    def __hash__(self):
+        return id(self)
+
+    def coefficients(self):
+        """ Return coefficients in standard form. """
+        if self.coeff is None:
+            raise NotFittedError()
+        return self.coeff
+
     def compute(self, n):
         """ Compute the value of the fitted function at `n`. """
         if self.coeff is None:
@@ -50,29 +98,8 @@ class ComplexityClass(object):
             tot += self.coeff[i] * x[:, i]
         return self._inverse_transform_time(tot)
 
-    def coefficients(self):
-        """ Return coefficients in standard form. """
-        if self.coeff is None:
-            raise NotFittedError()
-        return self.coeff
-
-    def __str__(self):
-        prefix = '{}: '.format(self.__class__.__name__)
-
-        if self.coeff is None:
-            return prefix + 'not yet fitted'
-        return prefix + self.format_str().format(
-            *self.coefficients()) + ' (sec)'
-
-    # --- abstract methods
-
-    @classmethod
-    def format_str(cls):
-        """ Return a string describing the fitted function.
-
-        The string must contain one formatting argument for each coefficient.
-        """
-        return 'FORMAT STRING NOT DEFINED'
+    def __gt__(self, other):
+        return self.order > other.order
 
     def _transform_n(self, n):
         """ Terms of the linear combination defining the complexity class.
@@ -81,35 +108,8 @@ class ComplexityClass(object):
         """
         raise NotImplementedError()
 
-    def _transform_time(self, t):
-        """ Transform time as needed for fitting.
-        (e.g., t->log(t)) for exponential class.
-        """
-        return t
-
-    def _inverse_transform_time(self, t):
-        """ Inverse transform time as needed for compute.
-        (e.g., t->exp(t)) for exponential class.
-        """
-        return t
-
-    def __gt__(self, other):
-        return self.order > other.order
-
-    def __lt__(self, other):
-        return self.order < other.order
-
     def __le__(self, other):
         return (self < other) or self == other
-
-    def __ge__(self, other):
-        return (self > other) or self == other
-
-    def __eq__(self, other):
-        return self.order == other.order
-
-    def __hash__(self):
-        return id(self)
 
 # --- Concrete implementations of the most popular complexity classes
 
