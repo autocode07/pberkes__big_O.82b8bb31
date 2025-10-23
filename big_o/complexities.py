@@ -74,13 +74,6 @@ class ComplexityClass(object):
         """
         return 'FORMAT STRING NOT DEFINED'
 
-    def _transform_n(self, n):
-        """ Terms of the linear combination defining the complexity class.
-
-        Output format: number of Ns x number of coefficients .
-        """
-        raise NotImplementedError()
-
     def _transform_time(self, t):
         """ Transform time as needed for fitting.
         (e.g., t->log(t)) for exponential class.
