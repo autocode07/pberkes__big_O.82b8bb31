@@ -79,7 +79,7 @@ class ComplexityClass(object):
 
         Output format: number of Ns x number of coefficients .
         """
-        raise NotImplementedError()
+        raise NotImplementedError("Subclasses must implement _transform_n method")
 
     def _transform_time(self, t):
         """ Transform time as needed for fitting.
